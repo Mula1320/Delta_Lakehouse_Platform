@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delta Lakehouse & Self-Service Analytics Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050a0f;
+    --surface: #0a1420;
+    --surface2: #0f1e2e;
+    --border: #1a3a5c;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #39d353;
+    --gold: #f4c542;
+    --silver: #8eb4cc;
+    --bronze: #cd7f32;
+    --text: #e8f4f8;
+    --muted: #5a8aa8;
+    --glow: 0 0 20px rgba(0, 212, 255, 0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 48px 0 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+
+  .header-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+
+  .project-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .project-label::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  h1 {
+    font-size: clamp(28px, 4vw, 46px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1px;
+    max-width: 600px;
+  }
+
+  h1 span {
+    color: var(--accent);
+    display: block;
+  }
+
+  .header-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  .author-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    text-align: right;
+  }
+
+  .author-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .author-role {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .github-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent);
+    color: #050a0f;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+    cursor: pointer;
+    border: none;
+  }
+
+  .github-btn:hover {
+    background: #fff;
+    box-shadow: var(--glow);
+  }
+
+  /* ── TECH STACK PILLS ── */
+  .tech-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 32px;
+  }
+
+  .pill {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 100px;
+    border: 1px solid;
+    letter-spacing: 0.5px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .pill-blue  { color: var(--accent);  border-color: rgba(0,212,255,0.3); background: rgba(0,212,255,0.05); }
+  .pill-orange{ color: var(--accent2); border-color: rgba(255,107,53,0.3); background: rgba(255,107,53,0.05); }
+  .pill-green { color: var(--accent3); border-color: rgba(57,211,83,0.3);  background: rgba(57,211,83,0.05); }
+  .pill-gold  { color: var(--gold);    border-color: rgba(244,197,66,0.3);  background: rgba(244,197,66,0.05); }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 20px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+
+  .stat-card.orange::before { background: linear-gradient(90deg, var(--accent2), transparent); }
+  .stat-card.green::before  { background: linear-gradient(90deg, var(--accent3), transparent); }
+  .stat-card.gold::before   { background: linear-gradient(90deg, var(--gold), transparent); }
+
+  .stat-number {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-card.orange .stat-number { color: var(--accent2); }
+  .stat-card.green  .stat-number { color: var(--accent3); }
+  .stat-card.gold   .stat-number { color: var(--gold); }
+
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .stat-desc {
+    font-size: 13px;
+    color: #8eb4cc;
+    line-height: 1.4;
+  }
+
+  /* ── MAIN GRID ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+
+  @media (max-width: 768px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .card.full-width {
+    grid-column: 1 / -1;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .card-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(0,212,255,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(0,212,255,0.2);
+  }
+
+  /* ── MEDALLION ARCHITECTURE ── */
+  .medallion {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .layer {
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .layer:hover { transform: translateX(4px); }
+
+  .layer.bronze { background: rgba(205,127,50,0.1); border: 1px solid rgba(205,127,50,0.3); }
+  .layer.silver { background: rgba(142,180,204,0.1); border: 1px solid rgba(142,180,204,0.3); }
+  .layer.gold   { background: rgba(244,197,66,0.1);  border: 1px solid rgba(244,197,66,0.3); }
+
+  .layer-icon {
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+
+  .layer-name {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .layer.bronze .layer-name { color: var(--bronze); }
+  .layer.silver .layer-name { color: var(--silver); }
+  .layer.gold   .layer-name { color: var(--gold); }
+
+  .layer-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+
+  .layer-badge {
+    margin-left: auto;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .layer.bronze .layer-badge { background: rgba(205,127,50,0.2); color: var(--bronze); }
+  .layer.silver .layer-badge { background: rgba(142,180,204,0.2); color: var(--silver); }
+  .layer.gold   .layer-badge { background: rgba(244,197,66,0.2); color: var(--gold); }
+
+  /* ── PIPELINE FLOW ── */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .pipeline-step {
+    flex: 1;
+    min-width: 100px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    position: relative;
+  }
+
+  .pipeline-step::after {
+    content: '→';
+    position: absolute;
+    right: -14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent);
+    font-size: 16px;
+    z-index: 2;
+  }
+
+  .pipeline-step:last-child::after { display: none; }
+
+  .step-icon { font-size: 20px; margin-bottom: 4px; }
+  .step-name { font-size: 11px; font-weight: 700; margin-bottom: 2px; }
+  .step-tech { font-family: 'Space Mono', monospace; font-size: 9px; color: var(--muted); }
+
+  .pipeline-connector { width: 28px; flex-shrink: 0; }
+
+  /* ── METRICS BAR CHART ── */
+  .metrics-list { display: flex; flex-direction: column; gap: 16px; }
+
+  .metric-row { }
+
+  .metric-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .metric-name { font-size: 13px; font-weight: 600; }
+
+  .metric-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .metric-bar-bg {
+    height: 6px;
+    background: var(--surface2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .metric-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    animation: growBar 1.2s ease both;
+    transform-origin: left;
+  }
+
+  @keyframes growBar {
+    from { width: 0 !important; }
+  }
+
+  .bar-blue   { background: linear-gradient(90deg, var(--accent), #0088cc); }
+  .bar-orange { background: linear-gradient(90deg, var(--accent2), #cc4400); }
+  .bar-green  { background: linear-gradient(90deg, var(--accent3), #00aa33); }
+  .bar-gold   { background: linear-gradient(90deg, var(--gold), #cc9900); }
+
+  /* ── CDC / STREAMING ── */
+  .stream-visual {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .stream-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+
+  .stream-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .dot-green  { background: var(--accent3); box-shadow: 0 0 8px var(--accent3); }
+  .dot-blue   { background: var(--accent);  box-shadow: 0 0 8px var(--accent); }
+  .dot-orange { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); animation-delay: 0.5s; }
+
+  .stream-label { font-size: 13px; font-weight: 600; flex: 1; }
+  .stream-stat  { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--muted); }
+  .stream-badge { 
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    background: rgba(57,211,83,0.15);
+    color: var(--accent3);
+    border: 1px solid rgba(57,211,83,0.3);
+    border-radius: 4px;
+    padding: 2px 8px;
+  }
+
+  /* ── INFRA / CI-CD ── */
+  .cicd-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .cicd-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    transition: border-color 0.2s;
+  }
+
+  .cicd-item:hover { border-color: var(--accent); }
+
+  .cicd-emoji { font-size: 22px; }
+
+  .cicd-info { flex: 1; }
+  .cicd-name { font-size: 13px; font-weight: 700; }
+  .cicd-desc { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  .cicd-result {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent3);
+    font-weight: 700;
+  }
+
+  /* ── TECH BREAKDOWN ── */
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+  }
+
+  .tech-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+    transition: all 0.2s;
+    cursor: default;
+  }
+
+  .tech-item:hover {
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+    transform: translateY(-2px);
+  }
+
+  .tech-emoji { font-size: 24px; margin-bottom: 6px; }
+  .tech-name  { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+  .tech-cat   { font-family: 'Space Mono', monospace; font-size: 9px; color: var(--muted); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0;
+    margin-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-left {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .footer-right {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.10s; }
+  .card:nth-child(3) { animation-delay: 0.15s; }
+  .card:nth-child(4) { animation-delay: 0.20s; }
+  .card:nth-child(5) { animation-delay: 0.25s; }
+  .card:nth-child(6) { animation-delay: 0.30s; }
+
+  .stat-card:nth-child(1) { animation-delay: 0.0s; }
+  .stat-card:nth-child(2) { animation-delay: 0.08s; }
+  .stat-card:nth-child(3) { animation-delay: 0.16s; }
+  .stat-card:nth-child(4) { animation-delay: 0.24s; }
+
+  /* Uptime ticker */
+  .uptime-ticker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent3);
+  }
+
+  .live-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent3);
+    box-shadow: 0 0 8px var(--accent3);
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  /* Divider */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .divider-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .divider-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="project-label">Portfolio Project</div>
+        <h1>Delta Lakehouse<span>& Self-Service Analytics Platform</span></h1>
+      </div>
+      <div class="header-meta">
+        <div class="author-card">
+          <div class="author-name">Minni Reddy Mula</div>
+          <div class="author-role">Data Engineer · Saint Louis, MO</div>
+        </div>
+        <div class="uptime-ticker">
+          <div class="live-dot"></div>
+          99.95% Data Delivery Reliability
+        </div>
+      </div>
+    </div>
+
+    <div class="tech-stack">
+      <span class="pill pill-blue">Python</span>
+      <span class="pill pill-blue">PySpark</span>
+      <span class="pill pill-blue">T-SQL</span>
+      <span class="pill pill-orange">Databricks</span>
+      <span class="pill pill-orange">Delta Lake</span>
+      <span class="pill pill-orange">Apache Kafka (MSK)</span>
+      <span class="pill pill-green">AWS Lambda</span>
+      <span class="pill pill-green">AWS S3</span>
+      <span class="pill pill-green">AWS Glue</span>
+      <span class="pill pill-gold">Azure DevOps CI/CD</span>
+      <span class="pill pill-gold">Terraform (IaC)</span>
+      <span class="pill pill-gold">Power BI</span>
+    </div>
+  </header>
+
+  <!-- STATS ROW -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Records / Day</div>
+      <div class="stat-number">50M+</div>
+      <div class="stat-desc">Event-driven ingestion via Kafka MSK with self-healing auto-retry</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-label">Time-to-Data Reduction</div>
+      <div class="stat-number">55%</div>
+      <div class="stat-desc">Faster analyst access across 5 business domains</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Release Cycle</div>
+      <div class="stat-number">3 days</div>
+      <div class="stat-desc">Down from 2 weeks via Terraform IaC + Azure DevOps CI/CD</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-label">Query Performance</div>
+      <div class="stat-number">40%</div>
+      <div class="stat-desc">Faster through optimized T-SQL views, stored procedures & indexes</div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- Medallion Architecture -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🏛️ Medallion Architecture</div>
+        <div class="card-tag">Delta Lake</div>
+      </div>
+      <div class="medallion">
+        <div class="layer bronze">
+          <div class="layer-icon">🥉</div>
+          <div>
+            <div class="layer-name">Bronze Layer</div>
+            <div class="layer-desc">Raw ingestion zone. CDC events from Kafka MSK, AWS Lambda triggers, S3 landing zone. Schema-on-read. Full audit history retained.</div>
+          </div>
+          <div class="layer-badge">Raw</div>
+        </div>
+        <div style="text-align:center; color: var(--muted); font-size:18px; padding: 2px 0;">↓</div>
+        <div class="layer silver">
+          <div class="layer-icon">🥈</div>
+          <div>
+            <div class="layer-name">Silver Layer</div>
+            <div class="layer-desc">Cleansed & conformed. PySpark transformations, deduplication, data quality checks, CDC merge logic applied. Unified schema enforced.</div>
+          </div>
+          <div class="layer-badge">Cleansed</div>
+        </div>
+        <div style="text-align:center; color: var(--muted); font-size:18px; padding: 2px 0;">↓</div>
+        <div class="layer gold">
+          <div class="layer-icon">🥇</div>
+          <div>
+            <div class="layer-name">Gold Layer</div>
+            <div class="layer-desc">Business-ready aggregates. T-SQL views & stored procedures, Power BI integration, self-service consumption across 5 domains.</div>
+          </div>
+          <div class="layer-badge">Serving</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Performance Improvements -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📊 Performance Improvements</div>
+        <div class="card-tag">Measured Outcomes</div>
+      </div>
+      <div class="metrics-list">
+        <div class="metric-row">
+          <div class="metric-info">
+            <span class="metric-name">Time-to-Data for Analysts</span>
+            <span class="metric-value">↓ 55%</span>
+          </div>
+          <div class="metric-bar-bg">
+            <div class="metric-bar-fill bar-blue" style="width:55%"></div>
+          </div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-info">
+            <span class="metric-name">Average Query Performance</span>
+            <span class="metric-value">↑ 40%</span>
+          </div>
+          <div class="metric-bar-bg">
+            <div class="metric-bar-fill bar-gold" style="width:40%"></div>
+          </div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-info">
+            <span class="metric-name">Release Cycle Speed</span>
+            <span class="metric-value">↑ 85%</span>
+          </div>
+          <div class="metric-bar-bg">
+            <div class="metric-bar-fill bar-orange" style="width:85%"></div>
+          </div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-info">
+            <span class="metric-name">Manual Config Errors Eliminated</span>
+            <span class="metric-value">↓ 80%</span>
+          </div>
+          <div class="metric-bar-bg">
+            <div class="metric-bar-fill bar-green" style="width:80%"></div>
+          </div>
+        </div>
+        <div class="metric-row">
+          <div class="metric-info">
+            <span class="metric-name">Data Delivery Reliability</span>
+            <span class="metric-value">99.95%</span>
+          </div>
+          <div class="metric-bar-bg">
+            <div class="metric-bar-fill bar-blue" style="width:99.95%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Streaming Pipeline -->
+    <div class="card full-width">
+      <div class="card-header">
+        <div class="card-title">⚡ Event-Driven ELT Pipeline Flow</div>
+        <div class="card-tag">50M+ Records/Day</div>
+      </div>
+      <div class="pipeline">
+        <div class="pipeline-step">
+          <div class="step-icon">🗄️</div>
+          <div class="step-name">Source Systems</div>
+          <div class="step-tech">OLTP / APIs</div>
+        </div>
+        <div class="pipeline-connector"></div>
+        <div class="pipeline-step">
+          <div class="step-icon">🌊</div>
+          <div class="step-name">Kafka MSK</div>
+          <div class="step-tech">CDC Streaming</div>
+        </div>
+        <div class="pipeline-connector"></div>
+        <div class="pipeline-step">
+          <div class="step-icon">⚡</div>
+          <div class="step-name">AWS Lambda</div>
+          <div class="step-tech">Serverless Trigger</div>
+        </div>
+        <div class="pipeline-connector"></div>
+        <div class="pipeline-step">
+          <div class="step-icon">🪣</div>
+          <div class="step-name">S3 Bronze</div>
+          <div class="step-tech">Raw Landing</div>
+        </div>
+        <div class="pipeline-connector"></div>
+        <div class="pipeline-step">
+          <div class="step-icon">🔷</div>
+          <div class="step-name">Databricks</div>
+          <div class="step-tech">PySpark / Delta</div>
+        </div>
+        <div class="pipeline-connector"></div>
+        <div class="pipeline-step">
+          <div class="step-icon">🗃️</div>
+          <div class="step-name">Gold Layer</div>
+          <div class="step-tech">T-SQL Objects</div>
+        </div>
+        <div class="pipeline-connector"></div>
+        <div class="pipeline-step">
+          <div class="step-icon">📊</div>
+          <div class="step-name">Power BI</div>
+          <div class="step-tech">Self-Service</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Streaming Status -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🔄 Live Pipeline Status</div>
+        <div class="card-tag">Simulated</div>
+      </div>
+      <div class="stream-visual">
+        <div class="stream-row">
+          <div class="stream-dot dot-green"></div>
+          <div class="stream-label">Kafka MSK → Bronze Ingestion</div>
+          <div class="stream-stat">~578K events/min</div>
+          <div class="stream-badge">LIVE</div>
+        </div>
+        <div class="stream-row">
+          <div class="stream-dot dot-blue"></div>
+          <div class="stream-label">PySpark CDC Merge — Silver</div>
+          <div class="stream-stat">Batch every 5 min</div>
+          <div class="stream-badge">LIVE</div>
+        </div>
+        <div class="stream-row">
+          <div class="stream-dot dot-green"></div>
+          <div class="stream-label">Gold Aggregation Jobs</div>
+          <div class="stream-stat">SLA: &lt;30 min</div>
+          <div class="stream-badge">LIVE</div>
+        </div>
+        <div class="stream-row">
+          <div class="stream-dot dot-orange"></div>
+          <div class="stream-label">Self-Healing Retry Logic</div>
+          <div class="stream-stat">0 failures today</div>
+          <div class="stream-badge" style="color: var(--accent2); border-color: rgba(255,107,53,0.3); background: rgba(255,107,53,0.1);">AUTO</div>
+        </div>
+        <div class="stream-row">
+          <div class="stream-dot dot-blue"></div>
+          <div class="stream-label">Data Quality Framework</div>
+          <div class="stream-stat">5 domain checks active</div>
+          <div class="stream-badge">LIVE</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CI/CD & Infrastructure -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🚀 CI/CD & Infrastructure</div>
+        <div class="card-tag">Azure DevOps + Terraform</div>
+      </div>
+      <div class="cicd-list">
+        <div class="cicd-item">
+          <div class="cicd-emoji">🏗️</div>
+          <div class="cicd-info">
+            <div class="cicd-name">Terraform IaC Provisioning</div>
+            <div class="cicd-desc">Full infra-as-code: S3, Glue, Databricks clusters, Kafka, IAM</div>
+          </div>
+          <div class="cicd-result">80% fewer errors</div>
+        </div>
+        <div class="cicd-item">
+          <div class="cicd-emoji">🔁</div>
+          <div class="cicd-info">
+            <div class="cicd-name">Azure DevOps Pipeline</div>
+            <div class="cicd-desc">Multi-stage: Build → Test → Staging → Prod with gated approvals</div>
+          </div>
+          <div class="cicd-result">2 wks → 3 days</div>
+        </div>
+        <div class="cicd-item">
+          <div class="cicd-emoji">🔒</div>
+          <div class="cicd-info">
+            <div class="cicd-name">DevSecOps Controls</div>
+            <div class="cicd-desc">Automated vulnerability scanning, RBAC, encryption at rest & transit</div>
+          </div>
+          <div class="cicd-result">100% compliant</div>
+        </div>
+        <div class="cicd-item">
+          <div class="cicd-emoji">🐳</div>
+          <div class="cicd-info">
+            <div class="cicd-name">Docker + Kubernetes</div>
+            <div class="cicd-desc">Containerized microservices with chaos testing protocols</div>
+          </div>
+          <div class="cicd-result">Zero downtime</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- T-SQL Objects -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🗂️ Data Warehouse Objects</div>
+        <div class="card-tag">T-SQL / Gold Layer</div>
+      </div>
+      <div class="stream-visual">
+        <div class="stream-row">
+          <div class="stream-dot dot-blue"></div>
+          <div class="stream-label">Optimized Views</div>
+          <div class="stream-stat">Partition-aware</div>
+          <div class="stream-badge" style="color:var(--accent); border-color:rgba(0,212,255,0.3); background:rgba(0,212,255,0.1);">T-SQL</div>
+        </div>
+        <div class="stream-row">
+          <div class="stream-dot dot-green"></div>
+          <div class="stream-label">Stored Procedures</div>
+          <div class="stream-stat">Parameterized ELT</div>
+          <div class="stream-badge" style="color:var(--accent); border-color:rgba(0,212,255,0.3); background:rgba(0,212,255,0.1);">T-SQL</div>
+        </div>
+        <div class="stream-row">
+          <div class="stream-dot dot-orange"></div>
+          <div class="stream-label">Clustered Indexes</div>
+          <div class="stream-stat">Query: ↑ 40% faster</div>
+          <div class="stream-badge" style="color:var(--accent); border-color:rgba(0,212,255,0.3); background:rgba(0,212,255,0.1);">T-SQL</div>
+        </div>
+        <div class="stream-row">
+          <div class="stream-dot dot-blue"></div>
+          <div class="stream-label">Power BI Integration</div>
+          <div class="stream-stat">DirectQuery + Import</div>
+          <div class="stream-badge" style="color:var(--gold); border-color:rgba(244,197,66,0.3); background:rgba(244,197,66,0.1);">BI</div>
+        </div>
+        <div class="stream-row">
+          <div class="stream-dot dot-green"></div>
+          <div class="stream-label">Data Lineage Tracking</div>
+          <div class="stream-stat">End-to-end audit trail</div>
+          <div class="stream-badge" style="color:var(--accent3); border-color:rgba(57,211,83,0.3); background:rgba(57,211,83,0.1);">GOV</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tech Stack Full Width -->
+    <div class="card full-width">
+      <div class="card-header">
+        <div class="card-title">🧰 Full Technology Stack</div>
+        <div class="card-tag">12 Core Technologies</div>
+      </div>
+      <div class="tech-grid">
+        <div class="tech-item">
+          <div class="tech-emoji">🐍</div>
+          <div class="tech-name">Python</div>
+          <div class="tech-cat">Core Language</div>
+        </div>
+        <div class="tech-item">
+          <div class="tech-emoji">⚡</div>
+          <div class="tech-name">PySpark</div>
+          <div class="tech-cat">Distributed Processing</div>
+        </div>
+        <div class="tech-item">
+          <div class="tech-emoji">📐</div>
+          <div class="tech-name">T-SQL</div>
+          <div class="tech-cat">Query & Warehouse</div>
+        </div>
+        <div class="tech-item">
+          <div class="tech-emoji">🔷</div>
+          <div class="tech-name">Databricks</div>
+          <div class="tech-cat">Lakehouse Engine</div>
+        </div>
+        <div class="tech-item">
+          <div class="tech-emoji">🔺</div>
+          <div class="tech-name">Delta Lake</div>
+          <div class="tech-cat">Table Format</div>
+        </div>
+        <div class="tech-item">
+          <div class="tech-emoji">🌊</div>
+          <div class="tech-name">Apache Kafka</div>
+          <div class="tech-cat">Event Streaming</div>
+        </div>
+        <div class="tech-item">
+          <div class="tech-emoji">⚡</div>
+          <div class="tech-name">AWS Lambda</div>
+          <div class="tech-cat">Serverless</div>
+        </div>
+        <div class="tech-item">
+          <div class="tech-emoji">🪣</div>
+          <div class="tech-name">AWS S3</div>
+          <div class="tech-cat">Object Storage</div>
+        </div>
+        <div class="tech-item">
+          <div class="tech-emoji">🏗️</div>
+          <div class="tech-name">Terraform</div>
+          <div class="tech-cat">Infrastructure as Code</div>
+        </div>
+        <div class="tech-item">
+          <div class="tech-emoji">🔁</div>
+          <div class="tech-name">Azure DevOps</div>
+          <div class="tech-cat">CI/CD</div>
+        </div>
+        <div class="tech-item">
+          <div class="tech-emoji">📊</div>
+          <div class="tech-name">Power BI</div>
+          <div class="tech-cat">Reporting</div>
+        </div>
+        <div class="tech-item">
+          <div class="tech-emoji">🐳</div>
+          <div class="tech-name">Docker / K8s</div>
+          <div class="tech-cat">Containers</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-grid -->
+
+  <footer>
+    <div class="footer-left">
+      © Minni Reddy Mula · Data Engineer · minnireddymula20@gmail.com · linkedin.com/in/minni-m-60019a286
+    </div>
+    <div class="footer-right">
+      <span class="pill pill-blue">5+ Years Experience</span>
+      <span class="pill pill-green">AWS · Azure</span>
+      <span class="pill pill-gold">Saint Louis, MO</span>
+    </div>
+  </footer>
+
+</div><!-- /container -->
+
+</body>
+</html>
